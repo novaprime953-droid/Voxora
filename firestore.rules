@@ -1,0 +1,142 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if isOwner(uid)
+        && request.resource.data.uid == uid;
+      allow update: if isOwner(uid)
+        && !request.resource.data.diff(resource.data).affectedKeys()
+          .hasAny(['coinBalance', 'vipLevel', 'level', 'xp', 'badges']);
+      allow delete: if false;
+    }
+
+    match /usernames/{handle} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    match /rooms/{roomId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.hostId == request.auth.uid;
+      allow update: if signedIn()
+        && resource.data.hostId == request.auth.uid
+        && !request.resource.data.diff(resource.data).affectedKeys()
+          .hasAny([
+            'listenerCount',
+            'activeSpeakers',
+            'raisedHands',
+            'endedAt'
+          ]);
+      allow delete: if false;
+    }
+
+    match /roomParticipants/{roomId}/items/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isOwner(uid);
+      allow delete: if false;
+    }
+
+    match /communities/{communityId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid;
+      allow update, delete: if false;
+
+      match /members/{uid} {
+        allow read: if signedIn();
+        allow create: if isOwner(uid);
+        allow update, delete: if false;
+      }
+
+      match /announcements/{announcementId} {
+        allow read: if signedIn();
+        allow write: if false;
+      }
+    }
+
+    match /deviceTokens/{uid}/tokens/{tokenId} {
+      allow read: if false;
+      allow create, update, delete: if isOwner(uid);
+    }
+
+    match /wallets/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+
+    match /walletTransactions/{id} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+
+    match /roomGifts/{id} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /messages/{threadId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.memberUids;
+      allow write: if false;
+
+      match /items/{messageId} {
+        allow read: if signedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/messages/$(threadId)).data.memberUids;
+        allow write: if false;
+      }
+    }
+
+    match /notifications/{uid}/items/{notificationId} {
+      allow read: if isOwner(uid);
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+      allow create, delete: if false;
+    }
+
+    match /achievements/{uid}/items/{achievementId} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+
+    match /userProgress/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+
+    match /userSettings/{uid} {
+      allow read, create, update: if isOwner(uid);
+      allow delete: if false;
+    }
+
+    match /reports/{id} {
+      allow create: if signedIn()
+        && request.resource.data.reporterUid == request.auth.uid;
+      allow read, update, delete: if false;
+    }
+
+    match /moderationChecks/{id} {
+      allow read, write: if false;
+    }
+
+    match /aiRequests/{id} {
+      allow read, write: if false;
+    }
+
+    match /xpLedger/{id} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+  }
+}

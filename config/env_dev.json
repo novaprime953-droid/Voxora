@@ -1,0 +1,9 @@
+{
+    "LIVEKIT_HOST":  "wss://voxora-cuw8m7ay.livekit.cloud",
+    "FIREBASE_CLIENT_ID":  "dev-client-id",
+    "APP_NAME":  "Voxora Dev",
+    "API_BASE_URL":  "https://voxora-ashy.vercel.app",
+    "FIREBASE_PROJECT_ID": "voice-chat-84a6e",
+    "FIREBASE_APP_ID_ANDROID": "1:830930857825:android:1ef2b5d341ab88f80c1f20",
+    "FIREBASE_APP_ID_WEB": "1:830930857825:web:c6e2eeb79e2675720c1f20"
+}

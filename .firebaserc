@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "voice-chat-84a6e",
+    "production": "voice-chat-84a6e"
+  }
+}

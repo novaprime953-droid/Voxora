@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://voxora-ashy.vercel.app/sitemap.xml

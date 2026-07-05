@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "830930857825",
+    "project_id": "voice-chat-84a6e",
+    "storage_bucket": "voice-chat-84a6e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:830930857825:android:1ef2b5d341ab88f80c1f20",
+        "android_client_info": {
+          "package_name": "com.voxora.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCizqUi2tN7xIRWHpQDSWLm4CVquPmUg4A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

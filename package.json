@@ -1,0 +1,20 @@
+{
+  "name": "voxora-workspace",
+  "private": true,
+  "scripts": {
+    "build:web": "flutter build web --release --dart-define-from-file=config/env_prod.json",
+    "build:vercel": "echo Vercel serverless API ready",
+    "deploy:hosting": "firebase deploy --only hosting --project voice-chat-84a6e",
+    "deploy:rules": "firebase deploy --only firestore,storage --project voice-chat-84a6e",
+    "deploy:functions": "cd functions && npm install && npm run build && cd .. && firebase deploy --only functions --project voice-chat-84a6e",
+    "deploy": "firebase deploy --project voice-chat-84a6e"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.7.0",
+    "livekit-server-sdk": "^2.13.0"
+  },
+  "devDependencies": {
+    "firebase-tools": "latest",
+    "prisma": "^7.8.0"
+  }
+}
