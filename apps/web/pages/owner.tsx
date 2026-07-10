@@ -5,8 +5,21 @@ export default function OwnerPage() {
     <RolePage
       role="owner"
       title="Owner Dashboard"
-      description="Complete enterprise administration access for platform-wide governance and oversight."
-      tasks={['Review audit logs', 'Manage executive roles', 'Approve strategic campaigns', 'Configure system settings']}
+      description="Unlimited platform authority. Full access to every system, configuration, user, and revenue stream."
+      tasks={[
+        'Review audit logs & security alerts',
+        'Manage executive roles & permissions',
+        'Approve strategic campaigns',
+        'Configure system settings & feature flags',
+        'Monitor revenue & withdrawals',
+        'Manage API keys & integrations',
+        'Control maintenance mode',
+        'Recover deleted data',
+        'Manage global gift catalog',
+        'Oversee all agencies & hosts',
+        'Review AI moderation reports',
+        'Manage VIP & coin economy',
+      ]}
     />
   );
 }

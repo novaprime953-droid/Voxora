@@ -11,70 +11,95 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
     setError(null);
     setLoading(true);
-
     try {
       await signIn(email, password);
       router.push('/dashboard');
     } catch (err: any) {
-      setError(err?.message || 'Unable to sign in. Please check your credentials and try again.');
+      setError(err?.message ?? 'Invalid credentials. Please try again.');
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <main className="min-h-screen bg-voxora-midnight text-white">
-      <SEO title="Login" description="Sign in to Voxora admin and workspace tools." />
-      <div className="mx-auto flex min-h-screen max-w-3xl items-center justify-center px-6 py-12">
-        <div className="w-full rounded-[32px] border border-white/10 bg-white/5 p-10 shadow-premium backdrop-blur-xl">
-          <div className="mb-8 text-center">
-            <p className="text-sm uppercase tracking-[0.35em] text-voxora-glow">Voxora access</p>
-            <h1 className="mt-4 text-4xl font-semibold">Sign in to your workspace</h1>
-            <p className="mt-3 text-slate-400">Use your enterprise credentials to manage rooms, users, reports, and live experiences.</p>
-          </div>
+    <div className="flex min-h-screen items-center justify-center px-4" style={{ background: '#070b17' }}>
+      <SEO title="Sign In" description="Sign in to Voxora Management Panel." />
 
-          <form className="space-y-6" onSubmit={handleSubmit}>
+      {/* Background glow */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="absolute left-1/4 top-1/4 h-96 w-96 rounded-full bg-voxora-gold/5 blur-3xl" />
+        <div className="absolute right-1/4 bottom-1/4 h-96 w-96 rounded-full bg-voxora-glow/5 blur-3xl" />
+      </div>
+
+      <div className="relative w-full max-w-md">
+        {/* Logo */}
+        <div className="mb-8 text-center">
+          <div
+            className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-3xl text-3xl font-bold text-slate-950"
+            style={{ background: 'linear-gradient(135deg, #f4c430 0%, #c9a227 100%)', boxShadow: '0 0 40px rgba(244,196,48,0.3)' }}
+          >
+            V
+          </div>
+          <h1 className="text-2xl font-bold text-white">Voxora Management</h1>
+          <p className="mt-1 text-sm text-slate-500">Sign in to your workspace</p>
+        </div>
+
+        {/* Card */}
+        <div
+          className="rounded-4xl border border-white/8 p-8"
+          style={{ background: 'linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%)', backdropFilter: 'blur(20px)' }}
+        >
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm text-slate-300">Email address</label>
+              <label className="mb-1.5 block text-xs font-medium text-slate-400">Email address</label>
               <input
                 type="email"
                 value={email}
-                onChange={(event) => setEmail(event.target.value)}
+                onChange={(e) => setEmail(e.target.value)}
                 required
-                className="mt-3 w-full rounded-3xl border border-white/10 bg-slate-950/80 px-4 py-4 text-white outline-none transition hover:border-voxora-gold/40"
+                placeholder="admin@voxora.app"
+                className="input-field"
               />
             </div>
             <div>
-              <label className="block text-sm text-slate-300">Password</label>
+              <label className="mb-1.5 block text-xs font-medium text-slate-400">Password</label>
               <input
                 type="password"
                 value={password}
-                onChange={(event) => setPassword(event.target.value)}
+                onChange={(e) => setPassword(e.target.value)}
                 required
-                className="mt-3 w-full rounded-3xl border border-white/10 bg-slate-950/80 px-4 py-4 text-white outline-none transition hover:border-voxora-gold/40"
+                placeholder="••••••••"
+                className="input-field"
               />
             </div>
 
-            {error ? <p className="rounded-3xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">{error}</p> : null}
+            {error && (
+              <div className="rounded-2xl border border-red-500/20 bg-red-500/8 px-4 py-3 text-sm text-red-400">
+                {error}
+              </div>
+            )}
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-full bg-voxora-gold px-5 py-4 font-semibold text-slate-950 transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn-gold w-full py-3 text-sm disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? 'Signing in…' : 'Sign in'}
             </button>
           </form>
 
-          <p className="mt-8 text-center text-sm text-slate-400">
-            Need help? <Link href="/help-center" className="text-voxora-gold underline">Contact support</Link>
-          </p>
+          <div className="mt-6 flex items-center justify-between text-xs text-slate-600">
+            <Link href="/help-center" className="hover:text-slate-400 transition-colors">
+              Need help?
+            </Link>
+            <span>Voxora Enterprise v2.0</span>
+          </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

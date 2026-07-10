@@ -43,11 +43,28 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
-node_modules
-node_modules
-node_modules
-.vercel
+node_modules/
+.vercel/
 .env*
+!.env.example
+!.env.local.example
+
+# Next.js build output
+apps/web/.next/
+apps/web/out/
+
+# Flutter build
+build/
+apps/mobile/build/
 
 **/.gradle/
-node_modules
+
+# Misc
+build_err.txt
+build_out.txt
+AUDIT_REPORT.md
+scaffold_voxora.ps1
+apps/mobile/build_output.txt
+apps/mobile/doctor.txt
+functions/src/index.ts.new
+.firebase/hosting.*.cache

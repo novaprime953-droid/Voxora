@@ -29,14 +29,21 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
 
   if (loading || roleLoading) {
     return (
-      <main className="min-h-screen bg-voxora-midnight text-white">
-        <div className="mx-auto flex min-h-screen max-w-5xl items-center justify-center px-6">
-          <div className="rounded-3xl border border-white/10 bg-white/5 px-8 py-10 text-center shadow-premium">
-            <p className="text-xl font-semibold">Checking access...</p>
-            <p className="mt-2 text-slate-400">Verifying your session and permissions.</p>
+      <div className="flex min-h-screen items-center justify-center" style={{ background: '#070b17' }}>
+        <div
+          className="rounded-4xl border border-white/8 px-10 py-12 text-center"
+          style={{ background: 'linear-gradient(135deg, rgba(244,196,48,0.06) 0%, rgba(255,255,255,0.02) 100%)' }}
+        >
+          <div
+            className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-3xl text-2xl font-bold text-slate-950"
+            style={{ background: 'linear-gradient(135deg, #f4c430 0%, #c9a227 100%)' }}
+          >
+            V
           </div>
+          <p className="text-lg font-semibold text-white">Verifying access…</p>
+          <p className="mt-1 text-sm text-slate-500">Checking your session and permissions.</p>
         </div>
-      </main>
+      </div>
     );
   }
 

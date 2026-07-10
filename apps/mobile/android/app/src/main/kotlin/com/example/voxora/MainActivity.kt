@@ -1,4 +1,4 @@
-package com.example.voxora
+package com.voxora.app
 
 import io.flutter.embedding.android.FlutterActivity
 
