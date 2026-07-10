@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useState } from 'react';
+import { useAuth } from '../lib/useAuth';
+import { useUserRole } from '../lib/useUserRole';
 
 interface NavItem {
   label: string;
@@ -97,6 +99,8 @@ interface SidebarProps {
 
 export function Sidebar({ collapsed = false, onToggle }: SidebarProps) {
   const router = useRouter();
+  const { user } = useAuth();
+  const { role } = useUserRole(user ?? null);
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(
     new Set(['Overview', 'Management', 'Economy'])
   );
@@ -213,8 +217,8 @@ export function Sidebar({ collapsed = false, onToggle }: SidebarProps) {
           <div className="flex items-center gap-3 rounded-2xl bg-white/3 px-3 py-2.5">
             <div className="h-8 w-8 shrink-0 rounded-full bg-voxora-gold/20 ring-1 ring-voxora-gold/30" />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-semibold text-white">Admin User</p>
-              <p className="truncate text-xs text-slate-500">Owner</p>
+              <p className="truncate text-xs font-semibold text-white">{user?.email?.split('@')[0] ?? 'Admin'}</p>
+              <p className="truncate text-xs text-slate-500 capitalize">{role ?? 'Staff'}</p>
             </div>
             <Link href="/settings" className="text-slate-500 hover:text-white transition-colors text-sm">⚙</Link>
           </div>

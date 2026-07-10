@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import { doc, onSnapshot } from 'firebase/firestore';
 import type { User } from 'firebase/auth';
-import { db } from './firebase';
+import { supabase } from './supabase';
 
 export function useUserRole(user: User | null) {
   const [role, setRole] = useState<string | null>(null);
@@ -14,21 +13,32 @@ export function useUserRole(user: User | null) {
       return;
     }
 
-    const ref = doc(db, 'users', user.uid);
-    const unsubscribe = onSnapshot(
-      ref,
-      (snapshot) => {
-        const rawRole = snapshot.exists() ? (snapshot.data().role as string | undefined) : undefined;
-        setRole(rawRole ? rawRole.toLowerCase() : 'member');
-        setLoading(false);
-      },
-      () => {
-        setRole('member');
-        setLoading(false);
-      },
-    );
+    async function fetchRole() {
+      // Try by email first
+      const { data: byEmail } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('email', user!.email)
+        .maybeSingle();
 
-    return unsubscribe;
+      if (byEmail?.role) {
+        setRole((byEmail.role as string).toLowerCase());
+        setLoading(false);
+        return;
+      }
+
+      // Fallback: try by id (uid)
+      const { data: byId } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', user!.uid)
+        .maybeSingle();
+
+      setRole(byId?.role ? (byId.role as string).toLowerCase() : 'member');
+      setLoading(false);
+    }
+
+    fetchRole();
   }, [user]);
 
   return { role, loading };

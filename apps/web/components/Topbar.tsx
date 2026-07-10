@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useState } from 'react';
 import { useAuth, logout } from '../lib/useAuth';
+import { useUserRole } from '../lib/useUserRole';
 
 const routeLabels: Record<string, string> = {
   '/dashboard': 'Dashboard',
@@ -54,6 +55,7 @@ interface TopbarProps {
 
 export function Topbar({ onMenuToggle }: TopbarProps) {
   const { user, loading } = useAuth();
+  const { role } = useUserRole(user ?? null);
   const router = useRouter();
   const [showNotifications, setShowNotifications] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
@@ -176,7 +178,7 @@ export function Topbar({ onMenuToggle }: TopbarProps) {
             >
               <div className="border-b border-white/5 px-4 py-3">
                 <p className="text-xs font-semibold text-white">{user?.email ?? 'admin@voxora.app'}</p>
-                <p className="mt-0.5 text-xs text-slate-500">Owner · Super Admin</p>
+                <p className="mt-0.5 text-xs text-slate-500 capitalize">{role ?? 'Staff'}</p>
               </div>
               {[
                 { label: 'Profile', href: '/profile' },

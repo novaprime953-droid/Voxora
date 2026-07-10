@@ -27,6 +27,10 @@ dependencies:
   livekit_client: ^2.3.6
   sentry_flutter: ^8.14.0
   share_plus: ^10.1.2
+  svgaplayer_flutter: ^2.0.2
+  cached_network_image: ^3.4.1
+  video_player: ^2.9.2
+  flutter_animate: ^4.5.0
 
 dev_dependencies:
   flutter_lints: ^5.0.0
@@ -37,3 +41,30 @@ flutter:
   uses-material-design: true
   assets:
     - assets/luxury_frame.png
+    - assets/badges/
+    - assets/frames/
+    - assets/svip/svip_1/
+    - assets/svip/svip_2/
+    - assets/svip/svip_3/
+    - assets/svip/svip_4/
+    - assets/svip/svip_5/
+    - assets/svip/svip_6/
+    - assets/vip/vip_1/ui/
+    - assets/vip/vip_2/ui/
+    - assets/vip/vip_3/ui/
+    - assets/vip/vip_4/ui/
+    - assets/vip/vip_5/ui/
+    - assets/vip/vip_6/ui/
+    - assets/vip/vip_7/ui/
+    - assets/gifts/lucky/
+    - assets/gifts/super/
+    - assets/gifts/other/
+    - assets/entries/svip_enter_1/
+    - assets/entries/svip_enter_2/
+    - assets/entries/svip_enter_3/
+    - assets/entries/svip_enter_4/
+    - assets/entries/svip_enter_5/
+    - assets/entries/svip_enter_6/
+    - assets/room/mic/
+    - assets/room/animations/
+    - assets/misc/

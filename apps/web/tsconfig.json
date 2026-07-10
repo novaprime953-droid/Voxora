@@ -15,11 +15,7 @@
     "jsx": "preserve",
     "module": "esnext",
     "paths": {
-      "@voxora/ui": ["../../packages/ui/src"],
-      "@voxora/types": ["../../packages/types/src"],
-      "@voxora/utils": ["../../packages/utils/src"],
-      "@voxora/shared": ["../../packages/shared/src"],
-      "@voxora/database": ["../../packages/database/src"]
+      "@/*": ["./*"]
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", "**/*.js"],

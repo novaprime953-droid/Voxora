@@ -3,6 +3,18 @@ import { useRouter } from 'next/router';
 import Link from 'next/link';
 import { SEO } from '../components/SEO';
 import { signIn } from '../lib/useAuth';
+import { supabase } from '../lib/supabase';
+
+const ROLE_ROUTES: Record<string, string> = {
+  owner: '/owner',
+  manager: '/manager',
+  'super-admin': '/super-admin',
+  admin: '/admin',
+  bd: '/bd',
+  agency: '/agency',
+  host: '/host',
+  'coins-seller': '/coins-seller',
+};
 
 export default function LoginPage() {
   const router = useRouter();
@@ -16,8 +28,16 @@ export default function LoginPage() {
     setError(null);
     setLoading(true);
     try {
-      await signIn(email, password);
-      router.push('/dashboard');
+      const user = await signIn(email, password);
+      // Fetch role from Supabase to redirect correctly
+      const { data } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('email', user.email)
+        .single();
+      const role = data?.role?.toLowerCase() ?? 'member';
+      const dest = ROLE_ROUTES[role] ?? '/dashboard';
+      router.push(dest);
     } catch (err: any) {
       setError(err?.message ?? 'Invalid credentials. Please try again.');
     } finally {
@@ -29,14 +49,12 @@ export default function LoginPage() {
     <div className="flex min-h-screen items-center justify-center px-4" style={{ background: '#070b17' }}>
       <SEO title="Sign In" description="Sign in to Voxora Management Panel." />
 
-      {/* Background glow */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute left-1/4 top-1/4 h-96 w-96 rounded-full bg-voxora-gold/5 blur-3xl" />
         <div className="absolute right-1/4 bottom-1/4 h-96 w-96 rounded-full bg-voxora-glow/5 blur-3xl" />
       </div>
 
       <div className="relative w-full max-w-md">
-        {/* Logo */}
         <div className="mb-8 text-center">
           <div
             className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-3xl text-3xl font-bold text-slate-950"
@@ -48,7 +66,6 @@ export default function LoginPage() {
           <p className="mt-1 text-sm text-slate-500">Sign in to your workspace</p>
         </div>
 
-        {/* Card */}
         <div
           className="rounded-4xl border border-white/8 p-8"
           style={{ background: 'linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%)', backdropFilter: 'blur(20px)' }}
