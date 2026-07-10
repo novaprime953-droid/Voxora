@@ -5,15 +5,19 @@ import { SEO } from '../components/SEO';
 import { signIn } from '../lib/useAuth';
 import { supabase } from '../lib/supabase';
 
+const OWNER_EMAIL = 'novaprime953@gmail.com';
+
 const ROLE_ROUTES: Record<string, string> = {
   owner: '/owner',
   manager: '/manager',
   'super-admin': '/super-admin',
+  'super_admin': '/super-admin',
   admin: '/admin',
   bd: '/bd',
   agency: '/agency',
   host: '/host',
   'coins-seller': '/coins-seller',
+  'coins_seller': '/coins-seller',
 };
 
 export default function LoginPage() {
@@ -29,15 +33,35 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const user = await signIn(email, password);
-      // Fetch role from Supabase to redirect correctly
-      const { data } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('email', user.email)
-        .single();
-      const role = data?.role?.toLowerCase() ?? 'member';
-      const dest = ROLE_ROUTES[role] ?? '/dashboard';
-      router.push(dest);
+
+      // Owner hardcoded bypass — never blocked
+      if (user.email?.toLowerCase() === OWNER_EMAIL.toLowerCase()) {
+        router.push('/owner');
+        return;
+      }
+
+      // Try to fetch role from Supabase
+      let role = 'member';
+      try {
+        const { data } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', user.uid)
+          .maybeSingle();
+        if (data?.role) role = data.role.toLowerCase();
+        else {
+          const { data: byEmail } = await supabase
+            .from('profiles')
+            .select('role')
+            .eq('email', user.email)
+            .maybeSingle();
+          if (byEmail?.role) role = byEmail.role.toLowerCase();
+        }
+      } catch {
+        // Supabase unavailable — go to dashboard
+      }
+
+      router.push(ROLE_ROUTES[role] ?? '/dashboard');
     } catch (err: any) {
       setError(err?.message ?? 'Invalid credentials. Please try again.');
     } finally {

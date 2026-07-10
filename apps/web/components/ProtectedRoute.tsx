@@ -4,6 +4,8 @@ import type { ReactNode } from 'react';
 import { useAuth } from '../lib/useAuth';
 import { useUserRole } from '../lib/useUserRole';
 
+const OWNER_EMAIL = 'novaprime953@gmail.com';
+
 interface ProtectedRouteProps {
   children: ReactNode;
   allowedRoles?: string[];
@@ -12,22 +14,25 @@ interface ProtectedRouteProps {
 export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {
   const router = useRouter();
   const { user, loading } = useAuth();
-  const { role, loading: roleLoading } = useUserRole(user);
+  const { role, loading: roleLoading } = useUserRole(user ?? null);
+
+  const isOwner = user?.email?.toLowerCase() === OWNER_EMAIL.toLowerCase();
   const isRestricted = allowedRoles && allowedRoles.length > 0;
-  const isAuthorized = !isRestricted || (!!role && allowedRoles?.includes(role));
+  // Owner bypasses all restrictions
+  const isAuthorized = isOwner || !isRestricted || (!!role && allowedRoles?.includes(role));
 
   useEffect(() => {
     if (!loading && !user) {
       router.replace('/login');
       return;
     }
-
-    if (!loading && user && !roleLoading && isRestricted && role && !allowedRoles?.includes(role)) {
+    // Only redirect to unauthorized if: not owner, role loaded, and not authorized
+    if (!loading && user && !isOwner && !roleLoading && isRestricted && role && !allowedRoles?.includes(role)) {
       router.replace('/unauthorized');
     }
-  }, [allowedRoles, loading, role, roleLoading, router, user, isRestricted]);
+  }, [allowedRoles, loading, role, roleLoading, router, user, isRestricted, isOwner]);
 
-  if (loading || roleLoading) {
+  if (loading || (!isOwner && roleLoading)) {
     return (
       <div className="flex min-h-screen items-center justify-center" style={{ background: '#070b17' }}>
         <div
