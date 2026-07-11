@@ -7,3 +7,315 @@ datasource db {
   url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
 }
+
+model User {
+  id                  String                @id @default(uuid())
+  email               String                @unique
+  displayName         String?
+  role                String                @default("user")
+  status              String                @default("active")
+  country             String?
+  verificationStatus  String?               @default("pending")
+  kycStatus           String?               @default("pending")
+  voiceMuted          Boolean               @default(false)
+  chatMuted           Boolean               @default(false)
+  vipLevel            Int                   @default(0)
+  coins               Int                   @default(0)
+  diamonds            Int                   @default(0)
+  walletStatus        String                @default("active")
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+  loginHistory        LoginHistory[]
+  devices             UserDevice[]
+  moderationActions   ModerationAction[]
+  reports             Report[]
+  appeals             Appeal[]
+  verificationRequests VerificationRequest[]
+  contentReviews      ContentReview[]
+
+  @@index([status])
+  @@index([role])
+  @@index([country])
+}
+
+model LoginHistory {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ipAddress String?
+  country   String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model UserDevice {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deviceName String?
+  deviceType String?
+  lastSeenAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+
+  @@index([userId, lastSeenAt])
+}
+
+model Room {
+  id           String        @id @default(uuid())
+  name         String
+  ownerId      String
+  status       String        @default("live")
+  category     String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  moderators   RoomModerator[]
+  roomActions  RoomAction[]
+
+  @@index([status])
+  @@index([ownerId])
+}
+
+model ModerationAction {
+  id         String   @id @default(uuid())
+  actorId    String?
+  targetType String
+  targetId   String?
+  action     String
+  reason     String
+  metadata   Json?
+  createdAt  DateTime @default(now())
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([targetType, targetId])
+  @@index([action])
+  @@index([createdAt])
+}
+
+model ModerationNote {
+  id         String   @id @default(uuid())
+  targetType String
+  targetId   String
+  content    String
+  createdAt  DateTime @default(now())
+
+  @@index([targetType, targetId])
+}
+
+model Report {
+  id         String            @id @default(uuid())
+  title      String
+  category   String
+  severity   String            @default("medium")
+  status     String            @default("pending")
+  targetType String
+  targetId   String
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+  targetUser User?             @relation(fields: [targetId], references: [id], onDelete: Cascade)
+  evidence   ReportEvidence[]
+  history    ReportHistory[]
+
+  @@index([status])
+  @@index([severity])
+  @@index([targetType, targetId])
+}
+
+model ReportEvidence {
+  id        String   @id @default(uuid())
+  reportId  String
+  report    Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  fileUrl   String?
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@index([reportId])
+}
+
+model ReportHistory {
+  id        String   @id @default(uuid())
+  reportId  String
+  report    Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  status    String
+  reason    String?
+  notes     String?
+  createdAt DateTime @default(now())
+
+  @@index([reportId, createdAt])
+}
+
+model Appeal {
+  id         String          @id @default(uuid())
+  targetType String
+  targetId   String
+  title      String
+  status     String          @default("pending")
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+  targetUser User?           @relation(fields: [targetId], references: [id], onDelete: Cascade)
+  history    AppealHistory[]
+
+  @@index([status])
+  @@index([targetType, targetId])
+}
+
+model AppealHistory {
+  id        String   @id @default(uuid())
+  appealId  String
+  appeal    Appeal   @relation(fields: [appealId], references: [id], onDelete: Cascade)
+  action    String
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@index([appealId, createdAt])
+}
+
+model VerificationRequest {
+  id            String                  @id @default(uuid())
+  requestType   String
+  targetType    String
+  targetId      String
+  status        String                  @default("pending")
+  createdAt     DateTime                @default(now())
+  updatedAt     DateTime                @updatedAt
+  targetUser    User                    @relation(fields: [targetId], references: [id], onDelete: Cascade)
+  documents     VerificationDocument[]
+
+  @@index([status])
+  @@index([targetType, targetId])
+}
+
+model VerificationDocument {
+  id                    String                @id @default(uuid())
+  verificationRequestId String
+  verificationRequest   VerificationRequest   @relation(fields: [verificationRequestId], references: [id], onDelete: Cascade)
+  fileUrl               String
+  docType               String
+  createdAt             DateTime              @default(now())
+
+  @@index([verificationRequestId])
+}
+
+model ContentReview {
+  id         String   @id @default(uuid())
+  title      String
+  reviewType String
+  status     String   @default("pending")
+  targetId   String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  reviewer   User?    @relation(fields: [targetId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([reviewType])
+}
+
+model ModerationQueue {
+  id       String   @id @default(uuid())
+  title    String
+  priority String   @default("medium")
+  status   String   @default("pending")
+  createdAt DateTime @default(now())
+
+  @@index([status])
+}
+
+model Announcement {
+  id           String    @id @default(uuid())
+  title        String
+  body         String
+  channel      String    @default("broadcast")
+  status       String    @default("draft")
+  scheduledFor DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([status])
+}
+
+model NotificationLog {
+  id         String   @id @default(uuid())
+  channel    String
+  title      String
+  body       String?
+  targetType String?
+  targetId   String?
+  status     String   @default("queued")
+  createdAt  DateTime @default(now())
+
+  @@index([status])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  actorId   String?
+  action    String
+  details   Json?
+  createdAt DateTime @default(now())
+
+  @@index([action])
+  @@index([createdAt])
+}
+
+model FraudEvent {
+  id        String   @id @default(uuid())
+  severity  String
+  reason    String
+  status    String   @default("open")
+  createdAt DateTime @default(now())
+
+  @@index([status])
+}
+
+model SecurityAlert {
+  id        String   @id @default(uuid())
+  severity  String
+  reason    String
+  status    String   @default("open")
+  createdAt DateTime @default(now())
+
+  @@index([status])
+}
+
+model RoomModerator {
+  id        String   @id @default(uuid())
+  roomId    String
+  userId    String
+  role      String   @default("moderator")
+  createdAt DateTime @default(now())
+
+  @@index([roomId])
+  @@index([userId])
+}
+
+model RoomAction {
+  id        String   @id @default(uuid())
+  roomId    String
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  action    String
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@index([roomId, createdAt])
+}
+
+model HostAction {
+  id        String   @id @default(uuid())
+  hostId    String
+  action    String
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@index([hostId, createdAt])
+}
+
+model AgencyAction {
+  id        String   @id @default(uuid())
+  agencyId  String
+  action    String
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@index([agencyId, createdAt])
+}
